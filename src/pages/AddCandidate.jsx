@@ -1,7 +1,7 @@
 import { useState } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
-
+import { toast } from "react-toastify";
 function AddCandidate() {
 
   const navigate = useNavigate();
@@ -51,15 +51,14 @@ function AddCandidate() {
         candidateData
       );
 
-      alert("Candidate Added Successfully!");
-
+      toast.success("Candidate added successfully");
       navigate("/candidates");
 
     } catch (error) {
 
       console.log(error);
 
-      alert("Something went wrong!");
+      toast.error("Something went wrong!");
 
     }
   }

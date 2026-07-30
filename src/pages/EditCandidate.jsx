@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import api from "../services/api";
 
 function EditCandidate() {
-
   const { id } = useParams();
 
   const navigate = useNavigate();
@@ -34,9 +33,7 @@ function EditCandidate() {
 
   async function getCandidate() {
     try {
-      const response = await api.get(
-        `/candidates/${id}`
-      );
+      const response = await api.get(`/candidates/${id}`);
 
       setFormData({
         ...response.data,
@@ -44,11 +41,11 @@ function EditCandidate() {
       });
     } catch (error) {
       console.log(error);
+      toast.error("Failed to load candidate details!");
     }
   }
 
   function handleChange(e) {
-
     const { name, value, type, checked } = e.target;
 
     setFormData({
@@ -58,25 +55,27 @@ function EditCandidate() {
   }
 
   async function handleSubmit(e) {
-    try {
-      e.preventDefault();
+    e.preventDefault();
 
+    try {
       const updatedCandidate = {
         ...formData,
         skills: formData.skills
           .split(",")
-          .map(skill => skill.trim())
+          .map((skill) => skill.trim())
       };
 
-      await api.put(
-        `/candidates/${id}`,
-        updatedCandidate
-      );
+      await api.put(`/candidates/${id}`, updatedCandidate);
 
-      navigate("/candidates");
-    }
-    catch (error) {
+      toast.success("Candidate updated successfully!");
+
+      setTimeout(() => {
+        navigate("/candidates");
+      }, 1500);
+
+    } catch (error) {
       console.log(error);
+      toast.error("Failed to update candidate!");
     }
   }
 
@@ -267,30 +266,23 @@ function EditCandidate() {
             </div>
 
             <div className="form-group full">
-
               <label>Shortlisted</label>
 
               <div className="toggle-wrapper">
-
                 <label className="switch">
-
                   <input
                     type="checkbox"
                     name="shortlisted"
                     checked={formData.shortlisted}
                     onChange={handleChange}
                   />
-
                   <span className="slider"></span>
-
                 </label>
 
                 <span className="toggle-text">
                   {formData.shortlisted ? "Yes" : "No"}
                 </span>
-
               </div>
-
             </div>
 
           </div>

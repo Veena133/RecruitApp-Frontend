@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
-
+import { toast } from "react-toastify";
 function Signup() {
 
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ function Signup() {
 
       await api.post("/users", user);
 
-      alert("Signup Successful!");
+      toast.sucess("Signup Successful!");
 
       navigate("/login");
 
@@ -37,7 +37,7 @@ function Signup() {
 
       console.log(error);
 
-      alert("Something went wrong!");
+      toast.error("Something went wrong!");
 
     }
 

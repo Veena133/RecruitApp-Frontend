@@ -1,7 +1,7 @@
 import { useState } from "react";
 import api from "../services/api";
 import { useNavigate, Link } from "react-router-dom";
-
+import { toast } from "react-toastify";
 function Login() {
 
   const navigate = useNavigate();
@@ -26,23 +26,21 @@ function Login() {
           JSON.stringify(response.data[0])
         );
 
-        alert("Login Successful!");
-
+        toast.success("Login successful");
         navigate("/");
 
         window.location.reload();
 
       } else {
 
-        alert("Invalid Email or Password");
-
+        toast.error("Invalid email or password");
       }
 
     } catch (error) {
 
       console.log(error);
 
-      alert("Something went wrong.");
+      toast.error("Something went wrong.");
 
     }
 

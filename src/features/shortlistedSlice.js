@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-
+import { toast } from "react-toastify";
 const shortlistedSlice = createSlice({
 
   name: "shortlisted",
@@ -19,7 +19,7 @@ const shortlistedSlice = createSlice({
 
       if (!exists) {
 
-        alert("Candidate added to shortlist");
+        toast.success("Candidate added to shortlist");
 
         state.push(action.payload);
 
@@ -30,7 +30,7 @@ const shortlistedSlice = createSlice({
 
       } else {
 
-        alert("Candidate is already shortlisted");
+        toast.warning("Candidate is already shortlisted");
 
       }
 
