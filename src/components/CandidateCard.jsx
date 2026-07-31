@@ -1,6 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import api from "../services/api";
 import { addShortlisted } from "../features/shortlistedSlice";
+import { getLoggedInUser, isAdminUser, handleAdminAccessDenied } from "../utils/roleUtils";
 
 function CandidateCard({
   candidate,
@@ -8,10 +11,23 @@ function CandidateCard({
   isShortlisted = false,
   onRemove
 }) {
-
-  const user = JSON.parse(localStorage.getItem("user"));
-
+  const user = getLoggedInUser();
+  const isAdmin = isAdminUser();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  async function handleShortlist() {
+    try {
+      const response = await api.patch(`/candidates/${candidate.id}`, {
+        shortlisted: true
+      });
+
+      dispatch(addShortlisted(response.data));
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to update shortlist status.");
+    }
+  }
 
   return (
 
@@ -84,25 +100,34 @@ function CandidateCard({
 
           {user && !isShortlisted && (
             <>
-              <Link
-                to={`/edit-candidate/${candidate.id}`}
-                className="edit-btn"
-              >
-                Edit
-              </Link>
+              {isAdmin && (
+                <>
+                  <Link
+                    to={`/edit-candidate/${candidate.id}`}
+                    className="edit-btn"
+                  >
+                    Edit
+                  </Link>
 
-              <button
-                className="delete-btn"
-                onClick={() => onDelete(candidate.id)}
-              >
-                Delete
-              </button>
+                  <button
+                    className="delete-btn"
+                    onClick={() => {
+                      if (!isAdmin) {
+                        handleAdminAccessDenied({ navigate, shouldRedirect: false, delay: 1800 });
+                        return;
+                      }
+
+                      onDelete(candidate.id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
 
               <button
                 className="shortlist-btn"
-                onClick={() =>
-                  dispatch(addShortlisted(candidate))
-                }
+                onClick={handleShortlist}
               >
                 Shortlist
               </button>

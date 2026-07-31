@@ -1,10 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-function AddCandidate() {
+import { getLoggedInUser, isAdminUser, handleAdminAccessDenied } from "../utils/roleUtils";
 
+function AddCandidate() {
   const navigate = useNavigate();
+
+  const user = getLoggedInUser();
+  const isAdmin = isAdminUser();
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    if (!isAdmin) {
+      handleAdminAccessDenied({ navigate, shouldRedirect: true, delay: 1800 });
+    }
+  }, [isAdmin, navigate, user]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -21,58 +35,53 @@ function AddCandidate() {
     image: "",
     description: "",
     shortlisted: false,
-    skills: "" // Changed from [] to ""
+    skills: "",
   });
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
 
-    setFormData({
-      ...formData,
-      [name]: type === "checkbox" ? checked : value
-    });
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    try {
+    if (!isAdmin) {
+      handleAdminAccessDenied({ navigate, shouldRedirect: false, delay: 1800 });
+      return;
+    }
 
+    try {
       const candidateData = {
         ...formData,
+        shortlisted: Boolean(formData.shortlisted),
         skills: formData.skills
           .split(",")
-          .map(skill => skill.trim())
-          .filter(skill => skill !== "")
+          .map((skill) => skill.trim())
+          .filter((skill) => skill !== ""),
       };
 
-      await api.post(
-        "/candidates",
-        candidateData
-      );
+      await api.post("/candidates", candidateData);
 
       toast.success("Candidate added successfully");
       navigate("/candidates");
-
     } catch (error) {
-
       console.log(error);
-
       toast.error("Something went wrong!");
-
     }
   }
 
   return (
     <div className="form-page">
       <div className="form-card">
-
         <h1>Add Candidate</h1>
 
         <form onSubmit={handleSubmit}>
-
           <div className="form-grid">
-
             <div className="form-group">
               <label>Candidate Name</label>
               <input
@@ -252,21 +261,30 @@ function AddCandidate() {
             </div>
 
             <div className="form-group full">
-              <label>
-                <input
-                  type="checkbox"
-                  name="shortlisted"
-                  checked={formData.shortlisted}
-                  onChange={handleChange}
-                />
-                {" "}Shortlisted
-              </label>
-            </div>
+              <label>Shortlist Candidate</label>
 
+              <div className="toggle-wrapper">
+                <span className="toggle-text">
+                  {formData.shortlisted
+                    ? "Shortlisted"
+                    : "Not Shortlisted"}
+                </span>
+
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    name="shortlisted"
+                    checked={formData.shortlisted}
+                    onChange={handleChange}
+                  />
+
+                  <span className="slider"></span>
+                </label>
+              </div>
+            </div>
           </div>
 
           <div className="form-buttons">
-
             <button
               type="button"
               className="cancel-btn"
@@ -281,11 +299,8 @@ function AddCandidate() {
             >
               Add Candidate
             </button>
-
           </div>
-
         </form>
-
       </div>
     </div>
   );

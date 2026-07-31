@@ -1,10 +1,12 @@
 import { useParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { isAdminUser } from "../utils/roleUtils";
 
 function CandidateDetails() {
 
   const { id } = useParams();
+  const isAdmin = isAdminUser();
 
   const [candidate, setCandidate] = useState(null);
 
@@ -27,6 +29,8 @@ function CandidateDetails() {
   if (!candidate) {
     return <h2>Loading...</h2>;
   }
+
+  const isShortlisted = candidate?.shortlisted === true || candidate?.shortlisted === "true";
 
   return (
 
@@ -99,7 +103,7 @@ function CandidateDetails() {
             <div className="detail-box">
               <h3>Shortlisted</h3>
               <p>
-                {candidate.shortlisted ? "✅ Yes" : "❌ No"}
+                {isShortlisted ? "✅ Yes" : "✗ No"}
               </p>
             </div>
 
@@ -143,12 +147,14 @@ function CandidateDetails() {
               ← Back
             </Link>
 
-            <Link
-              to={`/edit-candidate/${candidate.id}`}
-              className="edit-btn"
-            >
-              Edit Candidate
-            </Link>
+            {isAdmin && (
+              <Link
+                to={`/edit-candidate/${candidate.id}`}
+                className="edit-btn"
+              >
+                Edit Candidate
+              </Link>
+            )}
 
           </div>
 

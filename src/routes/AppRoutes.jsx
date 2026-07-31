@@ -9,7 +9,7 @@ import AddCandidate from "../pages/AddCandidate";
 import EditCandidate from "../pages/EditCandidate";
 import Logout from "../pages/Logout";
 import Shortlisted from "../pages/Shortlisted";
-import ProtectedRoute from "./ProtectedRoute";
+import AdminRoute from "./AdminRoute";
 
 function AppRoutes() {
   return (
@@ -33,18 +33,18 @@ function AppRoutes() {
       <Route
         path="/add-candidate"
         element={
-          <ProtectedRoute>
+          <AdminRoute>
             <AddCandidate />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
 
       <Route
         path="/edit-candidate/:id"
         element={
-          <ProtectedRoute>
+          <AdminRoute>
             <EditCandidate />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
 

@@ -1,4 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import api from "../services/api";
 import { removeShortlisted } from "../features/shortlistedSlice";
 import CandidateCard from "../components/CandidateCard";
 
@@ -9,6 +11,19 @@ function Shortlisted() {
   const shortlisted = useSelector(
     state => state.shortlisted
   );
+
+  async function handleRemove(id) {
+    try {
+      await api.patch(`/candidates/${id}`, {
+        shortlisted: false
+      });
+
+      dispatch(removeShortlisted(id));
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to update shortlist status.");
+    }
+  }
 
   return (
 
@@ -41,9 +56,7 @@ function Shortlisted() {
                 key={candidate.id}
                 candidate={candidate}
                 isShortlisted={true}
-                onRemove={(id) =>
-                  dispatch(removeShortlisted(id))
-                }
+                onRemove={handleRemove}
               />
 
             ))}

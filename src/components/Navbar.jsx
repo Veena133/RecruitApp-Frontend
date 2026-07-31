@@ -1,11 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { getLoggedInUser, isAdminUser } from "../utils/roleUtils";
 
 function Navbar() {
-
-  const user = JSON.parse(
-    localStorage.getItem("user")
-  );
+  const user = getLoggedInUser();
+  const isAdmin = isAdminUser();
   const shortlisted = useSelector(
     state => state.shortlisted
   );
@@ -28,7 +27,7 @@ function Navbar() {
           Candidates
         </NavLink>
 
-        {user && (
+        {user && isAdmin && (
           <NavLink to="/add-candidate">
             Add Candidate
           </NavLink>

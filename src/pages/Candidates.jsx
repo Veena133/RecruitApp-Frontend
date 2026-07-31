@@ -3,6 +3,7 @@ import api from "../services/api";
 import CandidateCard from "../components/CandidateCard";
 import CandidateFilters from "../components/CandidateFilters";
 import { Link } from "react-router-dom";
+import { isAdminUser } from "../utils/roleUtils";
 
 function Candidates() {
 
@@ -16,6 +17,7 @@ function Candidates() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const candidatesPerPage = 6;
+  const isAdmin = isAdminUser();
 
   useEffect(() => {
     getCandidates();
@@ -132,12 +134,14 @@ function Candidates() {
 
         </div>
 
-        <Link
-          to="/add-candidate"
-          className="primary-btn"
-        >
-          + Add Candidate
-        </Link>
+        {isAdmin && (
+          <Link
+            to="/add-candidate"
+            className="primary-btn"
+          >
+            + Add Candidate
+          </Link>
+        )}
 
       </div>
 

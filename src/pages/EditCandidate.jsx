@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../services/api";
+import { getLoggedInUser, isAdminUser, handleAdminAccessDenied } from "../utils/roleUtils";
 
 function EditCandidate() {
   const { id } = useParams();
@@ -28,8 +29,24 @@ function EditCandidate() {
   });
 
   useEffect(() => {
+    const user = getLoggedInUser();
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    if (!isAdminUser()) {
+      handleAdminAccessDenied({
+        navigate,
+        shouldRedirect: true,
+        delay: 1800,
+      });
+      return;
+    }
+
     getCandidate();
-  }, [id]);
+  }, [id, navigate]);
 
   async function getCandidate() {
     try {
@@ -37,7 +54,10 @@ function EditCandidate() {
 
       setFormData({
         ...response.data,
-        skills: response.data.skills.join(", ")
+        shortlisted: response.data.shortlisted ?? false,
+        skills: Array.isArray(response.data.skills)
+          ? response.data.skills.join(", ")
+          : "",
       });
     } catch (error) {
       console.log(error);
@@ -48,21 +68,32 @@ function EditCandidate() {
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData(prev => ({
+      ...prev,
       [name]: type === "checkbox" ? checked : value
-    });
+    }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    if (!isAdminUser()) {
+      handleAdminAccessDenied({
+        navigate,
+        shouldRedirect: false,
+        delay: 1800,
+      });
+      return;
+    }
+
     try {
       const updatedCandidate = {
         ...formData,
+        shortlisted: formData.shortlisted,
         skills: formData.skills
           .split(",")
           .map((skill) => skill.trim())
+          .filter((skill) => skill !== ""),
       };
 
       await api.put(`/candidates/${id}`, updatedCandidate);
@@ -72,7 +103,6 @@ function EditCandidate() {
       setTimeout(() => {
         navigate("/candidates");
       }, 1500);
-
     } catch (error) {
       console.log(error);
       toast.error("Failed to update candidate!");
@@ -273,8 +303,13 @@ function EditCandidate() {
                   <input
                     type="checkbox"
                     name="shortlisted"
-                    checked={formData.shortlisted}
-                    onChange={handleChange}
+                    checked={!!formData.shortlisted}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        shortlisted: e.target.checked,
+                      }))
+                    }
                   />
                   <span className="slider"></span>
                 </label>
